@@ -1,81 +1,163 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Кыргызский язык</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f0f4f8;
-      min-height: 100vh;
+    .level-badge.free { background: var(--primary); }
+    .level-badge.paid { background: #f59e0b; }
+    .level-badge.completed { background: var(--success); font-size: 20px; }
+    .level-badge.locked { background: #e5e7eb; color: #6b7280; font-size: 20px; }
+
+    .level-info { flex: 1; min-width: 0; }
+    .level-title { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+    .level-sub { font-size: 13px; color: var(--muted); }
+    .level-status {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .level-card.completed .level-status { color: var(--success); }
+    .level-card.locked .level-status { color: #f59e0b; }
+
+    /* ============ Theory Screen ============ */
+    .screen-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--card);
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .back-btn:active { transform: scale(0.92); }
+
+    .screen-title {
+      font-size: 20px;
+      font-weight: 800;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .theory-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      line-height: 1.3;
+    }
+
+    .legend {
+      background: #eef2ff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #3730a3;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .words-list {
       display: flex;
       flex-direction: column;
-      padding: 16px;
-      color: #1a1a2e;
+      gap: 10px;
+      margin-bottom: 24px;
     }
 
-    .header {
+    .word-item {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .word-ky {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .word-tr {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .word-ru {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .start-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .start-btn:active { background: var(--primary-dark); }
+
+    /* ============ Quiz Screen ============ */
+    .quiz-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
     }
 
-    .hearts {
-      font-size: 20px;
-      display: flex;
-      gap: 4px;
+    .quiz-hearts { font-size: 18px; letter-spacing: 2px; }
+
+    .quiz-counter {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
     }
 
-    .progress-bar {
+    .quiz-progress {
       width: 100%;
-      height: 12px;
+      height: 10px;
       background: #e0e5ec;
-      border-radius: 6px;
+      border-radius: 5px;
       overflow: hidden;
       margin-bottom: 20px;
     }
 
-    .progress-fill {
+    .quiz-progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #4caf50, #8bc34a);
-      border-radius: 6px;
-      transition: width 0.3s ease;
+      background: linear-gradient(90deg, var(--primary), #8b5cf6);
       width: 0%;
-    }
-
-    .card {
-      background: #fff;
-      border-radius: 20px;
-      padding: 28px 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      transition: width 0.3s;
     }
 
     .question-label {
       font-size: 13px;
-      color: #888;
+      color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.5px;
       margin-bottom: 8px;
+      font-weight: 600;
     }
 
     .question-text {
       font-size: 26px;
-      font-weight: 700;
-      margin-bottom: 28px;
+      font-weight: 800;
+      margin-bottom: 24px;
       line-height: 1.3;
     }
 
@@ -86,424 +168,674 @@
     }
 
     .option-btn {
-      background: #f5f7fa;
-      border: 2px solid #e0e5ec;
+      background: var(--card);
+      border: 2px solid var(--border);
       border-radius: 14px;
       padding: 16px 18px;
-      font-size: 17px;
-      font-weight: 500;
+      font-size: 16px;
+      font-weight: 600;
       text-align: left;
       cursor: pointer;
-      transition: all 0.15s ease;
-      color: #1a1a2e;
+      color: var(--text);
       width: 100%;
+      transition: all 0.15s;
     }
 
-    .option-btn:active {
-      transform: scale(0.98);
-    }
+    .option-btn:active:not(:disabled) { transform: scale(0.98); }
 
     .option-btn.correct {
-      background: #e8f5e9;
-      border-color: #4caf50;
-      color: #2e7d32;
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #166534;
     }
 
     .option-btn.wrong {
-      background: #ffebee;
-      border-color: #ef5350;
-      color: #c62828;
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: #991b1b;
     }
 
-    .option-btn:disabled {
-      cursor: default;
-      opacity: 0.85;
-    }
+    .option-btn:disabled { cursor: default; opacity: 0.9; }
 
     .feedback {
       margin-top: 16px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       text-align: center;
-      min-height: 24px;
+      min-height: 22px;
     }
 
-    .feedback.correct {
-      color: #2e7d32;
-    }
+    .feedback.correct { color: #166534; }
+    .feedback.wrong { color: #991b1b; }
 
-    .feedback.wrong {
-      color: #c62828;
-    }
-
-    .next-btn {
-      margin-top: 16px;
-      background: #4caf50;
+    .continue-btn {
+      margin-top: 14px;
+      width: 100%;
+      background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 14px;
       padding: 16px;
-      font-size: 17px;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-      transition: background 0.2s;
-    }
-
-    .next-btn:active {
-      background: #388e3c;
-    }
-
-    .next-btn:disabled {
-      background: #bdbdbd;
-      cursor: default;
-    }
-
-    .paywall {
-      text-align: center;
-      padding: 20px 0;
-    }
-
-    .paywall-icon {
-      font-size: 48px;
-      margin-bottom: 12px;
-    }
-
-    .paywall-title {
-      font-size: 20px;
+      font-size: 16px;
       font-weight: 700;
+      cursor: pointer;
+    }
+
+    .continue-btn:active { background: var(--primary-dark); }
+
+    /* ============ Complete / Retry / Paywall ============ */
+    .center-screen {
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .big-emoji { font-size: 64px; margin-bottom: 16px; }
+
+    .big-title {
+      font-size: 24px;
+      font-weight: 800;
       margin-bottom: 8px;
     }
 
-    .paywall-desc {
-      font-size: 14px;
-      color: #666;
-      margin-bottom: 20px;
+    .big-desc {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 28px;
       line-height: 1.5;
     }
 
-    .pay-btn {
-      background: linear-gradient(135deg, #667eea, #764ba2);
+    .big-btn {
+      width: 100%;
+      background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 14px;
-      padding: 16px 24px;
-      font-size: 17px;
+      padding: 16px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .big-btn:active { background: var(--primary-dark); }
+
+    .big-btn.success { background: var(--success); }
+    .big-btn.success:active { background: #16a34a; }
+
+    .big-btn-secondary {
       width: 100%;
-      transition: opacity 0.2s;
-    }
-
-    .pay-btn:active {
-      opacity: 0.85;
-    }
-
-    .pay-btn:disabled {
-      opacity: 0.6;
-      cursor: default;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .result-screen {
-      text-align: center;
-      padding: 20px 0;
-    }
-
-    .result-emoji {
-      font-size: 56px;
-      margin-bottom: 12px;
-    }
-
-    .result-title {
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .result-desc {
-      font-size: 15px;
-      color: #666;
-      margin-bottom: 20px;
-    }
-
-    .restart-btn {
-      background: #4caf50;
-      color: #fff;
+      background: transparent;
+      color: var(--muted);
       border: none;
-      border-radius: 14px;
-      padding: 14px 28px;
-      font-size: 16px;
+      padding: 12px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .loading {
-      text-align: center;
-      padding: 40px;
-      color: #888;
+    .paywall-price {
+      font-size: 28px;
+      font-weight: 800;
+      color: #f59e0b;
+      margin: 12px 0;
     }
+
+    .paywall-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-
-  <div class="header">
-    <div class="hearts" id="hearts">❤️❤️❤️</div>
-    <div style="font-size: 14px; color: #888;" id="questionCounter">1 / 10</div>
-  </div>
-
-  <div class="progress-bar">
-    <div class="progress-fill" id="progressFill"></div>
-  </div>
-
-  <div class="card" id="card">
-    <div class="loading" id="loading">Загрузка...</div>
-  </div>
+  <div id="app"></div>
 
   <script>
-    // ============ Данные вопросов ============
-    const QUESTIONS = [
-      { ru: 'Привет', ky: 'Салам', options: ['Салам', 'Кош бол', 'Рахмат', 'Кечиресиз'] },
-      { ru: 'Спасибо', ky: 'Рахмат', options: ['Рахмат', 'Салам', 'Кош бол', 'Сураныч'] },
-      { ru: 'До свидания', ky: 'Кош бол', options: ['Кош бол', 'Салам', 'Рахмат', 'Кечиресиз'] },
-      { ru: 'Хлеб', ky: 'Нан', options: ['Нан', 'Суу', 'Эт', 'Сүт'] },
-      { ru: 'Вода', ky: 'Суу', options: ['Суу', 'Нан', 'Чай', 'Эт'] },
-      { ru: 'Яблоко', ky: 'Алма', options: ['Алма', 'Банан', 'Жүзүм', 'Алмурут'] },
-      { ru: 'Машина', ky: 'Унаа', options: ['Унаа', 'Поезд', 'Учак', 'Кеме'] },
-      { ru: 'Самолёт', ky: 'Учак', options: ['Учак', 'Унаа', 'Поезд', 'Велосипед'] },
-      { ru: 'Сколько стоит?', ky: 'Канча турат?', options: ['Канча турат?', 'Кайда?', 'Ким?', 'Эмне?'] },
-      { ru: 'Как дела?', ky: 'Кандайсың?', options: ['Кандайсың?', 'Салам', 'Рахмат', 'Кош бол'] }
+    // ============ Data ============
+    const PRICE_STARS = 25;
+    const PROGRESS_KEY = 'kyrgyz_progress';
+    const PAID_KEY = 'kyrgyz_paid';
+
+    const LEVELS = [
+      {
+        id: 1, title: 'Приветствия и вежливость', paid: false,
+        words: [
+          { ky: 'Салам', tr: 'салам', ru: 'Привет' },
+          { ky: 'Кош бол', tr: 'кош бол', ru: 'До свидания' },
+          { ky: 'Рахмат', tr: 'рахмат', ru: 'Спасибо' },
+          { ky: 'Кечиресиз', tr: 'кечиресиз', ru: 'Извините' },
+          { ky: 'Жакшы', tr: 'жакшы', ru: 'Хорошо' }
+        ],
+        phrase: { ky: 'Кандайсыз?', tr: 'кандайсыз?', ru: 'Как Вы?',
+          options: ['Как Вы?', 'До свидания', 'Спасибо', 'Извините'] }
+      },
+      {
+        id: 2, title: 'Знакомство и семья', paid: false,
+        words: [
+          { ky: 'Мен', tr: 'мен', ru: 'Я' },
+          { ky: 'Сен', tr: 'сен', ru: 'Ты' },
+          { ky: 'Ата', tr: 'ата', ru: 'Отец' },
+          { ky: 'Эне', tr: 'эне', ru: 'Мать' },
+          { ky: 'Бала', tr: 'бала', ru: 'Ребёнок' }
+        ],
+        phrase: { ky: 'Сенин атың ким?', tr: 'сенин атынг ким?', ru: 'Как тебя зовут?',
+          options: ['Как тебя зовут?', 'Сколько тебе лет?', 'Откуда ты?', 'Как дела?'] }
+      },
+      {
+        id: 3, title: 'Цифры и базовые слова', paid: false,
+        words: [
+          { ky: 'Бир', tr: 'бир', ru: 'Один' },
+          { ky: 'Эки', tr: 'эки', ru: 'Два' },
+          { ky: 'Үч', tr: 'юч', ru: 'Три' },
+          { ky: 'Төрт', tr: 'тёрт', ru: 'Четыре' },
+          { ky: 'Беш', tr: 'беш', ru: 'Пять' }
+        ],
+        phrase: { ky: 'Канча турат?', tr: 'канча турат?', ru: 'Сколько стоит?',
+          options: ['Сколько стоит?', 'Сколько тебе лет?', 'Как тебя зовут?', 'Где это?'] }
+      },
+      {
+        id: 4, title: 'Еда, чай и кафе', paid: true,
+        words: [
+          { ky: 'Нан', tr: 'нан', ru: 'Хлеб' },
+          { ky: 'Чай', tr: 'чай', ru: 'Чай' },
+          { ky: 'Суу', tr: 'суу', ru: 'Вода' },
+          { ky: 'Эт', tr: 'эт', ru: 'Мясо' },
+          { ky: 'Сүт', tr: 'сют', ru: 'Молоко' }
+        ],
+        phrase: { ky: 'Бир чыны чай бериңизчи', tr: 'бир чыны чай берингизчи', ru: 'Дайте, пожалуйста, пиалу чая',
+          options: ['Дайте, пожалуйста, пиалу чая', 'Принесите, пожалуйста, хлеб', 'Дайте мне воды', 'Сколько стоит чай?'] }
+      },
+      {
+        id: 5, title: 'Рынок, магазин и покупки', paid: true,
+        words: [
+          { ky: 'Базар', tr: 'базар', ru: 'Рынок' },
+          { ky: 'Дүкөн', tr: 'дюкён', ru: 'Магазин' },
+          { ky: 'Акча', tr: 'акча', ru: 'Деньги' },
+          { ky: 'Арзан', tr: 'арзан', ru: 'Дешёвый' },
+          { ky: 'Кымбат', tr: 'кымбат', ru: 'Дорогой' }
+        ],
+        phrase: { ky: 'Бул канча турат?', tr: 'бул канча турат?', ru: 'Сколько это стоит?',
+          options: ['Сколько это стоит?', 'Где находится рынок?', 'У вас есть деньги?', 'Это очень дорого'] }
+      },
+      {
+        id: 6, title: 'Город, транспорт и диалоги', paid: true,
+        words: [
+          { ky: 'Шаар', tr: 'шаар', ru: 'Город' },
+          { ky: 'Унаа', tr: 'унаа', ru: 'Машина' },
+          { ky: 'Жол', tr: 'жол', ru: 'Дорога' },
+          { ky: 'Үй', tr: 'юй', ru: 'Дом' },
+          { ky: 'Кайда', tr: 'кайда', ru: 'Где' }
+        ],
+        phrase: { ky: 'Сиздин үйүңүз кайда?', tr: 'сиздин ююнгюз кайда?', ru: 'Где ваш дом?',
+          options: ['Где ваш дом?', 'Где находится город?', 'Куда вы идёте?', 'Это далеко?'] }
+      }
     ];
 
-    const FREE_LIMIT = 3;
-    const TOTAL = QUESTIONS.length;
+    // ============ State ============
+    const state = {
+      screen: 'menu',
+      levelId: null,
+      questionIndex: 0,
+      hearts: 3,
+      questions: [],
+      answered: false,
+      paid: false,
+      userId: null,
+      completed: new Set()
+    };
 
-    // ============ Состояние ============
-    let currentIndex = 0;
-    let hearts = 3;
-    let paid = false;
-    let userId = null;
-    let answered = false;
+    const appEl = document.getElementById('app');
 
-    // ============ DOM ============
-    const cardEl = document.getElementById('card');
-    const heartsEl = document.getElementById('hearts');
-    const counterEl = document.getElementById('questionCounter');
-    const progressEl = document.getElementById('progressFill');
-
-    // ============ Telegram WebApp ============
+    // ============ Telegram ============
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
-
     if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-      userId = tg.initDataUnsafe.user.id;
+      state.userId = tg.initDataUnsafe.user.id;
     }
 
-    // ============ Инициализация ============
-    async function init() {
-      if (!userId) {
-        cardEl.innerHTML = '<div class="loading">Не удалось определить пользователя</div>';
-        return;
-      }
-
+    // ============ Progress helpers ============
+    function loadProgress() {
       try {
-        const res = await fetch(`/api/status/${userId}`);
+        const raw = localStorage.getItem(PROGRESS_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          state.completed = new Set(arr);
+        }
+      } catch (e) { state.completed = new Set(); }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify([...state.completed]));
+      } catch (e) {}
+    }
+
+    function markCompleted(levelId) {
+      state.completed.add(levelId);
+      saveProgress();
+    }
+
+    // ============ Server status ============
+    async function loadPaidStatus() {
+      if (!state.userId) {
+        state.paid = localStorage.getItem(PAID_KEY) === '1';
+        return;
+      }
+      try {
+        const res = await fetch(`/api/status/${state.userId}`);
         const data = await res.json();
-        paid = data.paid;
+        state.paid = !!data.paid;
+        localStorage.setItem(PAID_KEY, state.paid ? '1' : '0');
       } catch (e) {
-        paid = false;
+        state.paid = localStorage.getItem(PAID_KEY) === '1';
       }
-
-      renderQuestion();
     }
 
-    // ============ Рендер ============
-    function updateHeader() {
-      heartsEl.textContent = paid ? '❤️∞' : '❤️'.repeat(Math.max(0, hearts));
-      counterEl.textContent = `${currentIndex + 1} / ${TOTAL}`;
-      progressEl.style.width = `${((currentIndex) / TOTAL) * 100}%`;
+    // ============ Utils ============
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
     }
 
-    function renderQuestion() {
-      if (!paid && currentIndex >= FREE_LIMIT) {
-        renderPaywall();
-        return;
-      }
+    function pickOptions(correct, pool) {
+      const distractors = shuffle(pool.filter(x => x !== correct)).slice(0, 3);
+      return shuffle([correct, ...distractors]);
+    }
 
-      if (!paid && hearts <= 0) {
-        renderNoHearts();
-        return;
-      }
+    // ============ Question builder ============
+    function buildQuestions(level) {
+      const w = level.words;
+      const ruPool = w.map(x => x.ru);
+      const kyPool = w.map(x => x.ky);
+      const qs = [];
 
-      if (currentIndex >= TOTAL) {
-        renderResult();
-        return;
-      }
+      qs.push({
+        label: 'Переведите на русский',
+        prompt: w[0].ky,
+        correct: w[0].ru,
+        options: pickOptions(w[0].ru, ruPool)
+      });
+      qs.push({
+        label: 'Переведите на русский',
+        prompt: w[1].ky,
+        correct: w[1].ru,
+        options: pickOptions(w[1].ru, ruPool)
+      });
+      qs.push({
+        label: 'Переведите на кыргызский',
+        prompt: w[2].ru,
+        correct: w[2].ky,
+        options: pickOptions(w[2].ky, kyPool)
+      });
+      qs.push({
+        label: 'Переведите на кыргызский',
+        prompt: w[3].ru,
+        correct: w[3].ky,
+        options: pickOptions(w[3].ky, kyPool)
+      });
+      qs.push({
+        label: 'Переведите фразу',
+        prompt: level.phrase.ky,
+        correct: level.phrase.ru,
+        options: shuffle(level.phrase.options)
+      });
 
-      answered = false;
-      updateHeader();
+      return qs;
+    }
 
-      const q = QUESTIONS[currentIndex];
-      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+    // ============ Navigation ============
+    function goMenu() {
+      state.screen = 'menu';
+      state.levelId = null;
+      state.questionIndex = 0;
+      state.answered = false;
+      render();
+    }
 
-      cardEl.innerHTML = `
-        <div class="question-label">Переведите на кыргызский</div>
-        <div class="question-text">${q.ru}</div>
+    function goTheory(levelId) {
+      state.screen = 'theory';
+      state.levelId = levelId;
+      render();
+    }
+
+    function goQuiz(levelId) {
+      const level = LEVELS.find(l => l.id === levelId);
+      state.levelId = levelId;
+      state.questions = buildQuestions(level);
+      state.questionIndex = 0;
+      state.hearts = state.paid ? Infinity : 3;
+      state.answered = false;
+      state.screen = 'quiz';
+      render();
+    }
+
+    function goPaywall(levelId) {
+      state.screen = 'paywall';
+      state.levelId = levelId;
+      render();
+    }
+
+    function goComplete() {
+      state.screen = 'complete';
+      render();
+    }
+
+    function goRetry() {
+      state.screen = 'retry';
+      render();
+    }
+
+    // ============ Rendering ============
+    function render() {
+      if (state.screen === 'menu') return renderMenu();
+      if (state.screen === 'theory') return renderTheory();
+      if (state.screen === 'quiz') return renderQuiz();
+      if (state.screen === 'complete') return renderComplete();
+      if (state.screen === 'retry') return renderRetry();
+      if (state.screen === 'paywall') return renderPaywall();
+    }
+
+    function renderMenu() {
+      const levelsHtml = LEVELS.map(level => {
+        const completed = state.completed.has(level.id);
+        const isLocked = level.paid && !state.paid;
+
+        let cardClass = 'level-card';
+        if (completed) cardClass += ' completed';
+        else if (isLocked) cardClass += ' locked';
+        else cardClass += ' available';
+
+        let badgeClass = 'level-badge';
+        let badgeContent;
+        if (completed) {
+          badgeClass += ' completed';
+          badgeContent = '✓';
+        } else if (isLocked) {
+          badgeClass += ' locked';
+          badgeContent = '🔒';
+        } else if (level.paid) {
+          badgeClass += ' paid';
+          badgeContent = level.id;
+        } else {
+          badgeClass += ' free';
+          badgeContent = level.id;
+        }
+
+        let sub;
+        if (level.paid && !state.paid) sub = `5 заданий · ${PRICE_STARS} ⭐`;
+        else if (level.paid) sub = `5 заданий · Куплено`;
+        else sub = '5 заданий · Бесплатно';
+
+        let status;
+        if (completed) status = '✓ Пройден';
+        else if (isLocked) status = `${PRICE_STARS} ⭐`;
+        else status = '→';
+
+        return `
+          <div class="${cardClass}" data-level="${level.id}">
+            <div class="${badgeClass}">${badgeContent}</div>
+            <div class="level-info">
+              <div class="level-title">Уровень ${level.id}. ${level.title}</div>
+              <div class="level-sub">${sub}</div>
+            </div>
+            <div class="level-status">${status}</div>
+          </div>
+        `;
+      }).join('');
+
+      const bannerHtml = state.paid
+        ? `<div class="course-complete-banner">✅ Полный доступ активен — все уровни открыты</div>`
+        : `<div class="banner">
+             <div class="banner-text">Откройте уровни 4–6 и бесконечные жизни</div>
+             <button class="banner-btn" id="bannerPayBtn">${PRICE_STARS} ⭐</button>
+           </div>`;
+
+      appEl.innerHTML = `
+        ${bannerHtml}
+        <div class="main-header">
+          <h1>Кыргызский язык</h1>
+          <p>Учимся говорить по-кыргызски шаг за шагом</p>
+        </div>
+        <div class="levels">${levelsHtml}</div>
+      `;
+
+      appEl.querySelectorAll('.level-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const levelId = parseInt(card.dataset.level, 10);
+          const level = LEVELS.find(l => l.id === levelId);
+          if (level.paid && !state.paid) {
+            goPaywall(levelId);
+          } else {
+            goTheory(levelId);
+          }
+        });
+      });
+
+      const bannerBtn = document.getElementById('bannerPayBtn');
+      if (bannerBtn) bannerBtn.addEventListener('click', handlePurchase);
+    }
+
+    function renderTheory() {
+      const level = LEVELS.find(l => l.id === state.levelId);
+      if (!level) return goMenu();
+
+      const wordsHtml = level.words.map(w => `
+        <div class="word-item">
+          <div class="word-ky">${w.ky} <span class="word-tr">(${w.tr})</span></div>
+          <div class="word-ru">${w.ru}</div>
+        </div>
+      `).join('');
+
+      appEl.innerHTML = `
+        <div class="screen-header">
+          <button class="back-btn" id="backBtn">←</button>
+          <div class="screen-title">Уровень ${level.id}</div>
+        </div>
+        <div class="theory-title">${level.title}</div>
+        <div class="legend">
+          <strong>Как читать:</strong><br>
+          ң — носовое «нг» (как в «танк»)<br>
+          ө — мягкое «о» (как в «мёд»)<br>
+          ү — мягкое «у» (как в «меню»)
+        </div>
+        <div class="words-list">${wordsHtml}</div>
+        <button class="start-btn" id="startBtn">Начать практику</button>
+      `;
+
+      document.getElementById('backBtn').addEventListener('click', goMenu);
+      document.getElementById('startBtn').addEventListener('click', () => goQuiz(level.id));
+    }
+
+    function renderQuiz() {
+      const level = LEVELS.find(l => l.id === state.levelId);
+      if (!level) return goMenu();
+
+      const total = state.questions.length;
+      const idx = state.questionIndex;
+
+      if (idx >= total) return goComplete();
+
+      const q = state.questions[idx];
+      const heartsStr = state.paid ? '❤️∞' : '❤️'.repeat(Math.max(0, state.hearts));
+
+      appEl.innerHTML = `
+        <div class="quiz-top">
+          <div class="quiz-hearts">${heartsStr}</div>
+          <div class="quiz-counter">${idx + 1} / ${total}</div>
+        </div>
+        <div class="quiz-progress">
+          <div class="quiz-progress-fill" style="width:${(idx / total) * 100}%"></div>
+        </div>
+        <div class="question-label">${q.label}</div>
+        <div class="question-text">${q.prompt}</div>
         <div class="options" id="options">
-          ${shuffled.map(opt => `
-            <button class="option-btn" data-value="${opt}">${opt}</button>
-          `).join('')}
+          ${q.options.map(opt => `<button class="option-btn" data-value="${opt}">${opt}</button>`).join('')}
         </div>
         <div class="feedback" id="feedback"></div>
-        <button class="next-btn hidden" id="nextBtn">Далее</button>
+        <div id="continueSlot"></div>
       `;
 
       document.querySelectorAll('.option-btn').forEach(btn => {
-        btn.addEventListener('click', () => handleAnswer(btn, q.ky));
-      });
-
-      document.getElementById('nextBtn').addEventListener('click', () => {
-        currentIndex++;
-        renderQuestion();
+        btn.addEventListener('click', () => handleAnswer(btn, q));
       });
     }
 
-    function handleAnswer(btn, correctAnswer) {
-      if (answered) return;
-      answered = true;
+    function handleAnswer(btn, q) {
+      if (state.answered) return;
+      state.answered = true;
 
-      const selected = btn.dataset.value;
-      const isCorrect = selected === correctAnswer;
+      const isCorrect = btn.dataset.value === q.correct;
       const feedbackEl = document.getElementById('feedback');
-      const nextBtn = document.getElementById('nextBtn');
 
       document.querySelectorAll('.option-btn').forEach(b => {
         b.disabled = true;
-        if (b.dataset.value === correctAnswer) {
-          b.classList.add('correct');
-        }
+        if (b.dataset.value === q.correct) b.classList.add('correct');
       });
 
       if (isCorrect) {
         feedbackEl.textContent = '✅ Правильно!';
-        feedbackEl.className = 'feedback correct';
+        feedbackEl.classList.add('correct');
+        setTimeout(() => advanceQuestion(), 700);
       } else {
         btn.classList.add('wrong');
-        feedbackEl.textContent = `❌ Неправильно. Правильный ответ: ${correctAnswer}`;
-        feedbackEl.className = 'feedback wrong';
+        feedbackEl.textContent = `❌ Правильно: ${q.correct}`;
+        feedbackEl.classList.add('wrong');
 
-        if (!paid) {
-          hearts--;
-          updateHeader();
+        if (!state.paid) {
+          state.hearts--;
+          const heartsEl = document.querySelector('.quiz-hearts');
+          if (heartsEl) heartsEl.textContent = '❤️'.repeat(Math.max(0, state.hearts));
+          if (state.hearts <= 0) {
+            setTimeout(() => goRetry(), 1200);
+            return;
+          }
         }
-      }
 
-      nextBtn.classList.remove('hidden');
-
-      if (!paid && hearts <= 0) {
-        nextBtn.classList.add('hidden');
-        setTimeout(() => renderNoHearts(), 1200);
+        const slot = document.getElementById('continueSlot');
+        slot.innerHTML = `<button class="continue-btn" id="contBtn">Продолжить</button>`;
+        document.getElementById('contBtn').addEventListener('click', advanceQuestion);
       }
+    }
+
+    function advanceQuestion() {
+      state.questionIndex++;
+      state.answered = false;
+      if (state.questionIndex >= state.questions.length) {
+        goComplete();
+      } else {
+        renderQuiz();
+      }
+    }
+
+    function renderComplete() {
+      if (state.levelId) markCompleted(state.levelId);
+
+      appEl.innerHTML = `
+        <div class="center-screen">
+          <div class="big-emoji">🎉</div>
+          <div class="big-title">Уровень пройден!</div>
+          <div class="big-desc">Отличная работа. Продолжайте в том же духе.</div>
+          <button class="big-btn success" id="menuBtn">На главную</button>
+        </div>
+      `;
+
+      document.getElementById('menuBtn').addEventListener('click', goMenu);
+    }
+
+    function renderRetry() {
+      appEl.innerHTML = `
+        <div class="center-screen">
+          <div class="big-emoji">💔</div>
+          <div class="big-title">Жизни закончились</div>
+          <div class="big-desc">Попробуйте ещё раз или купите полный доступ — тогда жизни будут бесконечными.</div>
+          <button class="big-btn" id="retryBtn">Попробовать снова</button>
+          <button class="big-btn-secondary" id="menuBtn">На главную</button>
+        </div>
+      `;
+
+      document.getElementById('retryBtn').addEventListener('click', () => goQuiz(state.levelId));
+      document.getElementById('menuBtn').addEventListener('click', goMenu);
     }
 
     function renderPaywall() {
-      updateHeader();
-      cardEl.innerHTML = `
-        <div class="paywall">
-          <div class="paywall-icon">🔒</div>
-          <div class="paywall-title">Бесплатные вопросы закончились</div>
-          <div class="paywall-desc">
-            Первые ${FREE_LIMIT} вопроса доступны бесплатно.<br>
-            Купите полный доступ, чтобы открыть все ${TOTAL} вопросов и получить бесконечные жизни.
-          </div>
-          <button class="pay-btn" id="payBtn">Купить полный доступ за 50 Stars</button>
+      const level = LEVELS.find(l => l.id === state.levelId);
+
+      appEl.innerHTML = `
+        <div class="center-screen">
+          <div class="big-emoji">🔒</div>
+          <div class="big-title">${level ? `Уровень ${level.id}. ${level.title}` : 'Платный уровень'}</div>
+          <div class="paywall-price">${PRICE_STARS} ⭐ Stars</div>
+          <div class="paywall-note">Откроет уровни 4, 5, 6 и даст бесконечные жизни</div>
+          <button class="big-btn" id="payBtn">Купить за ${PRICE_STARS} Stars</button>
+          <button class="big-btn-secondary" id="menuBtn">Назад</button>
         </div>
       `;
 
-      document.getElementById('payBtn').addEventListener('click', handlePayment);
+      document.getElementById('payBtn').addEventListener('click', handlePurchase);
+      document.getElementById('menuBtn').addEventListener('click', goMenu);
     }
 
-    function renderNoHearts() {
-      cardEl.innerHTML = `
-        <div class="paywall">
-          <div class="paywall-icon">💔</div>
-          <div class="paywall-title">Жизни закончились</div>
-          <div class="paywall-desc">
-            Купите полный доступ, чтобы получить бесконечные жизни и открыть все вопросы.
-          </div>
-          <button class="pay-btn" id="payBtn">Купить полный доступ за 50 Stars</button>
-        </div>
-      `;
-
-      document.getElementById('payBtn').addEventListener('click', handlePayment);
-    }
-
-    async function handlePayment() {
-      const payBtn = document.getElementById('payBtn');
-      payBtn.disabled = true;
-      payBtn.textContent = 'Создание счёта...';
+    // ============ Payment ============
+    async function handlePurchase() {
+      const btn = document.getElementById('payBtn') || document.getElementById('bannerPayBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Создание счёта...';
+      }
 
       try {
         const res = await fetch('/api/create-invoice', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId })
+          body: JSON.stringify({ userId: state.userId })
         });
-
         const data = await res.json();
+        if (!data.invoiceLink) throw new Error('Нет ссылки на оплату');
 
-        if (!data.invoiceLink) {
-          throw new Error('Нет ссылки на оплату');
-        }
-
-        // Открываем окно оплаты Telegram Stars
-        tg.openInvoice(data.invoiceLink, (status) => {
+        tg.openInvoice(data.invoiceLink, async (status) => {
           if (status === 'paid') {
-            paid = true;
-            hearts = Infinity;
-            updateHeader();
-            // Небольшая задержка, чтобы бэкенд успел обработать successful_payment
-            setTimeout(() => {
-              renderQuestion();
-            }, 1500);
-          } else if (status === 'cancelled') {
-            payBtn.disabled = false;
-            payBtn.textContent = 'Купить полный доступ за 50 Stars';
+            await loadPaidStatus();
+            state.paid = true;
+            localStorage.setItem(PAID_KEY, '1');
+            if (state.levelId && state.screen === 'paywall') {
+              goTheory(state.levelId);
+            } else {
+              goMenu();
+            }
           } else {
-            payBtn.disabled = false;
-            payBtn.textContent = 'Купить полный доступ за 50 Stars';
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = state.screen === 'paywall'
+                ? `Купить за ${PRICE_STARS} Stars`
+                : `${PRICE_STARS} ⭐`;
+            }
           }
         });
       } catch (err) {
         console.error('Payment error:', err);
-        payBtn.disabled = false;
-        payBtn.textContent = 'Ошибка. Попробовать снова';
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = state.screen === 'paywall'
+            ? `Купить за ${PRICE_STARS} Stars`
+            : `${PRICE_STARS} ⭐`;
+        }
       }
     }
 
-    function renderResult() {
-      progressEl.style.width = '100%';
-      cardEl.innerHTML = `
-        <div class="result-screen">
-          <div class="result-emoji">🎉</div>
-          <div class="result-title">Отлично!</div>
-          <div class="result-desc">Вы прошли все вопросы</div>
-          <button class="restart-btn" id="restartBtn">Начать заново</button>
-        </div>
-      `;
-
-      document.getElementById('restartBtn').addEventListener('click', () => {
-        currentIndex = 0;
-        hearts = paid ? Infinity : 3;
-        renderQuestion();
-      });
+    // ============ Init ============
+    async function init() {
+      loadProgress();
+      await loadPaidStatus();
+      render();
     }
 
-    // ============ Старт ============
     init();
   </script>
 </body>
