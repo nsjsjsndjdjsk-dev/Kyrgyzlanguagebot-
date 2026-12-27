@@ -38,7 +38,7 @@ let payments = loadPayments();
 
 // Middleware
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'index.html')));
 
 // ============ Telegram Bot: обработка платежей ============
 
