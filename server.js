@@ -88,7 +88,7 @@ app.post('/api/create-invoice', async (req, res) => {
       `full_access_${userId}_${Date.now()}`,
       '',
       'XTR',
-      [{ label: 'Полный доступ', amount: 50 }]
+      [{ label: 'Полный доступ', amount: 25 }]
     );
 
     res.json({ invoiceLink });
