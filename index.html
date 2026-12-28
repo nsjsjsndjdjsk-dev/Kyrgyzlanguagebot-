@@ -1,976 +1,365 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Кыргызский язык</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-user-select: none;
-      user-select: none;
-    }
-
-    :root {
-      --bg: #f0f4f8;
-      --card: #ffffff;
-      --text: #1a1a2e;
-      --muted: #6b7280;
-      --primary: #6366f1;
-      --primary-dark: #4f46e5;
-      --success: #22c55e;
-      --success-bg: #dcfce7;
-      --error: #ef4444;
-      --error-bg: #fee2e2;
-      --border: #e5e7eb;
-      --locked: #9ca3af;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      min-height: 100vh;
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    #app {
-      padding: 16px;
-      max-width: 600px;
-      margin: 0 auto;
-      min-height: 100vh;
-    }
-
-    .banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      color: #fff;
-      padding: 14px 16px;
-      border-radius: 16px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
-    }
-
-    .banner-text {
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1.3;
-    }
-
-    .banner-btn {
-      background: #fff;
-      color: #667eea;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: transform 0.15s;
-    }
-
-    .banner-btn:active { transform: scale(0.95); }
-    .banner-btn:disabled { opacity: 0.6; cursor: default; }
-
-    .course-complete-banner {
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      color: #fff;
-      padding: 16px;
-      border-radius: 16px;
-      text-align: center;
-      font-weight: 700;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 20px rgba(34, 197, 94, 0.3);
-      font-size: 15px;
-    }
-
-    .main-header { margin-bottom: 20px; }
-    .main-header h1 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
-    .main-header p { font-size: 14px; color: var(--muted); }
-
-    .levels {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .level-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: var(--card);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
-      border: 2px solid transparent;
-    }
-
-    .level-card:active { transform: scale(0.98); }
-    .level-card.available { border-color: #e0e7ff; }
-    .level-card.completed { background: var(--success-bg); border-color: var(--success); }
-    .level-card.locked { background: #f9fafb; opacity: 0.9; }
-
-    .level-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      font-weight: 800;
-      flex-shrink: 0;
-      color: #fff;
-
-}
-
-    .level-badge.free { background: var(--primary); }
-    .level-badge.paid { background: #f59e0b; }
-    .level-badge.completed { background: var(--success); font-size: 20px; }
-    .level-badge.locked { background: #e5e7eb; color: #6b7280; font-size: 20px; }
-
-    .level-info { flex: 1; min-width: 0; }
-    .level-title { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
-    .level-sub { font-size: 13px; color: var(--muted); }
-    .level-status {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      text-align: right;
-      flex-shrink: 0;
-    }
-    .level-card.completed .level-status { color: var(--success); }
-    .level-card.locked .level-status { color: #f59e0b; }
-
-    /* ============ Theory Screen ============ */
-    .screen-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .back-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: none;
-      background: var(--card);
-      font-size: 18px;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .back-btn:active { transform: scale(0.92); }
-
-    .screen-title {
-      font-size: 20px;
-      font-weight: 800;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .theory-title {
-      font-size: 22px;
-      font-weight: 800;
-      margin-bottom: 14px;
-      line-height: 1.3;
-    }
-
-    .legend {
-      background: #eef2ff;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 13px;
-      color: #3730a3;
-      line-height: 1.6;
-      margin-bottom: 18px;
-    }
-
-    .words-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
-    .word-item {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 14px 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-
-    .word-ky {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-
-    .word-tr {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    .word-ru {
-      font-size: 14px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .start-btn {
-      width: 100%;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 16px;
-      font-size: 17px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .start-btn:active { background: var(--primary-dark); }
-
-    /* ============ Quiz Screen ============ */
-    .quiz-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .quiz-hearts { font-size: 18px; letter-spacing: 2px; }
-
-    .quiz-counter {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .quiz-progress {
-      width: 100%;
-      height: 10px;
-      background: #e0e5ec;
-      border-radius: 5px;
-      overflow: hidden;
-      margin-bottom: 20px;
-    }
-
-    .quiz-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--primary), #8b5cf6);
-      width: 0%;
-      transition: width 0.3s;
-    }
-
-    .question-label {
-      font-size: 13px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-
-    .question-text {
-      font-size: 26px;
-      font-weight: 800;
-      margin-bottom: 24px;
-      line-height: 1.3;
-    }
-
-    .options {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .option-btn {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-      font-size: 16px;
-      font-weight: 600;
-      text-align: left;
-      cursor: pointer;
-      color: var(--text);
-      width: 100%;
-      transition: all 0.15s;
-    }
-
-    .option-btn:active:not(:disabled) { transform: scale(0.98); }
-
-    .option-btn.correct {
-      background: var(--success-bg);
-      border-color: var(--success);
-      color: #166534;
-    }
-
-    .option-btn.wrong {
-      background: var(--error-bg);
-      border-color: var(--error);
-      color: #991b1b;
-    }
-
-    .option-btn:disabled { cursor: default; opacity: 0.9; }
-
-    .feedback {
-      margin-top: 16px;
-      font-size: 15px;
-      font-weight: 700;
-      text-align: center;
-      min-height: 22px;
-    }
-
-    .feedback.correct { color: #166534; }
-    .feedback.wrong { color: #991b1b; }
-
-    .continue-btn {
-      margin-top: 14px;
-      width: 100%;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 16px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .continue-btn:active { background: var(--primary-dark); }
-
-    /* ============ Complete / Retry / Paywall ============ */
-    .center-screen {
-      text-align: center;
-      padding: 40px 0;
-    }
-
-    .big-emoji { font-size: 64px; margin-bottom: 16px; }
-
-    .big-title {
-      font-size: 24px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    .big-desc {
-      font-size: 15px;
-      color: var(--muted);
-      margin-bottom: 28px;
-      line-height: 1.5;
-    }
-
-    .big-btn {
-      width: 100%;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 16px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-bottom: 10px;
-    }
-
-    .big-btn:active { background: var(--primary-dark); }
-
-    .big-btn.success { background: var(--success); }
-    .big-btn.success:active { background: #16a34a; }
-
-    .big-btn-secondary {
-      width: 100%;
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      padding: 12px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .paywall-price {
-      font-size: 28px;
-      font-weight: 800;
-      color: #f59e0b;
-      margin: 12px 0;
-    }
-
-    .paywall-note {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 24px;
-    }
-
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Кыргызский язык</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:root{--p:#58cc02;--ps:#46a302;--b:#1cb0f6;--bs:#1899d6;--r:#ff4b4b;--rs:#e04343;--o:#ff9600;--os:#cc7800;--t:#3c3c3c;--m:#777;--c:#fff;--bd:#e5e5e5;--sh:rgba(0,0,0,.06)}
+html,body{min-height:100%;overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(180deg,#e0f2fe 0%,#f0fdf4 100%);background-attachment:fixed;min-height:100vh;color:var(--t);-webkit-font-smoothing:antialiased}
+#app{padding:16px 16px 130px;max-width:560px;margin:0 auto;min-height:100vh;position:relative;z-index:1}
+.btn3d{display:block;width:100%;border:none;border-radius:16px;padding:16px 20px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;color:#fff;background:var(--p);box-shadow:0 4px 0 var(--ps);transition:transform .08s,box-shadow .08s;letter-spacing:.3px}
+.btn3d:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--ps)}
+.btn3d:disabled{opacity:.55;cursor:default}
+.btn3d.blue{background:var(--b);box-shadow:0 4px 0 var(--bs)}
+.btn3d.blue:active:not(:disabled){box-shadow:0 0 0 var(--bs)}
+.btn3d.orange{background:var(--o);box-shadow:0 4px 0 var(--os)}
+.btn3d.orange:active:not(:disabled){box-shadow:0 0 0 var(--os)}
+.btn3d.ghost{background:#fff;color:var(--m);box-shadow:0 4px 0 #d4d4d4;border:2px solid var(--bd)}
+.btn3d.ghost:active:not(:disabled){box-shadow:0 0 0 #d4d4d4}
+.lives-bar{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border-radius:999px;padding:10px 18px;box-shadow:0 2px 8px var(--sh);font-weight:800;font-size:15px;color:var(--r);margin-bottom:14px}
+.lives-bar .timer{font-size:13px;color:var(--m);font-weight:600}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#ffb347,#ff8c00);color:#fff;padding:14px 16px;border-radius:18px;margin-bottom:16px;box-shadow:0 4px 0 #cc7000}
+.banner-text{font-size:13px;font-weight:700;line-height:1.3}
+.banner-btn{background:#fff;color:#ff8c00;border:none;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.15);font-family:inherit}
+.banner-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.paid-banner{background:linear-gradient(135deg,#58cc02,#46a302);color:#fff;padding:14px 16px;border-radius:18px;margin-bottom:16px;text-align:center;font-weight:800;font-size:14px;box-shadow:0 4px 0 #367d02}
+.menu-header{text-align:center;margin-bottom:20px}
+.menu-title{font-size:28px;font-weight:900;letter-spacing:-.5px;margin-bottom:4px}
+.menu-subtitle{font-size:14px;color:var(--m);font-weight:500}
+.levels{display:flex;flex-direction:column;gap:12px}
+.level-card{display:flex;align-items:center;gap:14px;background:var(--c);border-radius:20px;padding:14px 16px;cursor:pointer;box-shadow:0 3px 0 #d4d4d4,0 4px 12px var(--sh);transition:transform .1s,box-shadow .1s;border:2px solid transparent}
+.level-card:active{transform:translateY(3px);box-shadow:0 0 0 #d4d4d4,0 2px 6px var(--sh)}
+.level-card.completed{background:linear-gradient(135deg,#e8f9d5,#d7f5b8);border-color:var(--p);box-shadow:0 3px 0 var(--ps),0 4px 12px rgba(88,204,2,.2)}
+.level-card.locked{background:#f7f7f7;box-shadow:0 3px 0 #d4d4d4;opacity:.85}
+.level-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;background:linear-gradient(135deg,#e0f2fe,#dbeafe);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.level-card.completed .level-icon{background:linear-gradient(135deg,#58cc02,#46a302)}
+.level-card.locked .level-icon{background:linear-gradient(135deg,#fef3c7,#fde68a)}
+.level-info{flex:1;min-width:0}
+.level-title{font-size:15px;font-weight:800;margin-bottom:3px;line-height:1.25}
+.level-sub{font-size:12px;color:var(--m);font-weight:600}
+.level-card.completed .level-sub{color:#367d02}
+.level-card.locked .level-sub{color:#a16207}
+.level-badge{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex-shrink:0;color:#fff;background:var(--b);box-shadow:0 2px 0 var(--bs)}
+.level-card.completed .level-badge{background:var(--p);box-shadow:0 2px 0 var(--ps);font-size:20px}
+.level-card.locked .level-badge{background:var(--o);box-shadow:0 2px 0 var(--os);font-size:14px}
+.screen-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back-btn{width:42px;height:42px;border-radius:50%;border:none;background:#fff;font-size:20px;cursor:pointer;box-shadow:0 3px 0 #d4d4d4;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--t)}
+.back-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #d4d4d4}
+.screen-title{font-size:19px;font-weight:900;flex:1;min-width:0}
+.theory-card{background:#fff;border-radius:22px;padding:20px;box-shadow:0 3px 0 #d4d4d4,0 6px 16px var(--sh);margin-bottom:16px}
+.theory-title{font-size:22px;font-weight:900;margin-bottom:12px;line-height:1.25;text-align:center}
+.theory-legend{background:linear-gradient(135deg,#e0f2fe,#dbeafe);border-radius:14px;padding:12px 14px;font-size:12px;color:#1e40af;line-height:1.7;margin-bottom:16px;font-weight:600}
+.theory-legend strong{font-weight:800;display:block;margin-bottom:4px;font-size:13px}
+.words-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.word-item{background:linear-gradient(135deg,#f8fafc,#f1f5f9);border-radius:14px;padding:12px 14px;border-left:4px solid var(--b)}
+.word-ky{font-size:18px;font-weight:800;margin-bottom:2px}
+.word-tr{font-size:13px;font-weight:600;color:var(--b);font-style:italic}
+.word-ru{font-size:14px;color:var(--m);margin-top:3px;font-weight:600}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.quiz-progress{width:100%;height:12px;background:#e5e5e5;border-radius:6px;overflow:hidden;margin-bottom:20px}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--p),#8ee000);width:0;transition:width .4s;border-radius:6px}
+.quiz-card{background:#fff;border-radius:22px;padding:22px 18px;box-shadow:0 3px 0 #d4d4d4,0 6px 16px var(--sh);margin-bottom:16px}
+.question-label{font-size:12px;color:var(--b);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;font-weight:800}
+.question-text{font-size:26px;font-weight:900;margin-bottom:20px;line-height:1.25}
+.options{display:flex;flex-direction:column;gap:10px}
+.option-btn{background:#fff;border:2px solid var(--bd);border-radius:14px;padding:14px 16px;font-size:16px;font-weight:700;text-align:left;cursor:pointer;color:var(--t);width:100%;transition:all .1s;box-shadow:0 3px 0 #d4d4d4;font-family:inherit;line-height:1.3}
+.option-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #d4d4d4}
+.option-btn.correct{background:#d7f5b8;border-color:var(--p);color:#2d6b00;box-shadow:0 3px 0 var(--ps)}
+.option-btn.wrong{background:#ffe0e0;border-color:var(--r);color:#b91c1c;box-shadow:0 3px 0 var(--rs)}
+.option-btn:disabled{cursor:default;opacity:.95}
+.feedback{margin-top:14px;font-size:15px;font-weight:800;text-align:center;min-height:22px;padding:0 8px}
+.feedback.correct{color:#2d6b00}
+.feedback.wrong{color:#b91c1c}
+.center-screen{text-align:center;padding:30px 12px}
+.big-emoji{font-size:72px;margin-bottom:16px;animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.big-title{font-size:24px;font-weight:900;margin-bottom:10px}
+.big-desc{font-size:15px;color:var(--m);margin-bottom:24px;line-height:1.5;font-weight:500}
+.countdown-badge{display:inline-flex;align-items:center;gap:8px;background:#fff;padding:14px 24px;border-radius:999px;box-shadow:0 3px 0 #d4d4d4;font-size:22px;font-weight:900;color:var(--o);margin-bottom:24px}
+.price-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#ffb347,#ff8c00);color:#fff;padding:10px 20px;border-radius:999px;font-size:18px;font-weight:900;margin-bottom:20px;box-shadow:0 4px 0 #cc7000}
+.stack{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:0 auto}
+.char-stage{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:150px;height:110px;overflow:hidden;pointer-events:none;z-index:1000}
+.char-svg{position:absolute;top:0;left:0;width:100%;transform:translateY(100%);transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.char-svg.show{transform:translateY(0)}
+.wink-eye{transform-box:fill-box;transform-origin:center}
+.char-svg.winking .wink-eye{animation:wink .4s ease}
+@keyframes wink{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.1)}}
+</style>
 </head>
 <body>
-  <div id="app"></div>
+<div id="app"></div>
+<div class="char-stage"><div id="characterSvg" class="char-svg"></div></div>
+<script>
+const PRICE=25,MAX_H=20,REGEN=300000,CHAR_INT=20000;
+const K={prog:'kyrgyz_progress',paid:'kyrgyz_paid',lives:'kyrgyz_lives_v1'};
 
-  <script>
-    // ============ Data ============
-    const PRICE_STARS = 25;
-    const PROGRESS_KEY = 'kyrgyz_progress';
-    const PAID_KEY = 'kyrgyz_paid';
+const GIRL=`<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg"><path d="M35 78 L40 18 Q70 6 100 18 L105 78 Z" fill="#fafafa" stroke="#cbd5e1" stroke-width="1.5"/><rect x="35" y="56" width="70" height="20" rx="3" fill="#dc2626"/><path d="M42 66 Q46 61 50 66 Q54 61 58 66 Q62 61 66 66 Q70 61 74 66 Q78 61 82 66 Q86 61 90 66 Q94 61 98 66" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="70" cy="100" rx="35" ry="40" fill="#fde4d4"/><ellipse cx="48" cy="100" rx="6" ry="3.5" fill="#fbb6ce" opacity=".85"/><ellipse cx="92" cy="100" rx="6" ry="3.5" fill="#fbb6ce" opacity=".85"/><path d="M50 82 Q57 77 64 82" stroke="#3f3f46" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M76 82 Q83 77 90 82" stroke="#3f3f46" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="57" cy="91" rx="3.5" ry="4.5" fill="#1f2937"/><circle cx="58" cy="89.5" r="1.3" fill="#fff"/><g class="wink-eye"><ellipse cx="83" cy="91" rx="3.5" ry="4.5" fill="#1f2937"/><circle cx="84" cy="89.5" r="1.3" fill="#fff"/></g><path d="M70 94 Q68 98 67 100" stroke="#e8b4a0" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
 
-    const LEVELS = [
-      {
-        id: 1, title: 'Приветствия и вежливость', paid: false,
-        words: [
-          { ky: 'Салам', tr: 'салам', ru: 'Привет' },
-          { ky: 'Кош бол', tr: 'кош бол', ru: 'До свидания' },
-          { ky: 'Рахмат', tr: 'рахмат', ru: 'Спасибо' },
-          { ky: 'Кечиресиз', tr: 'кечиресиз', ru: 'Извините' },
-          { ky: 'Жакшы', tr: 'жакшы', ru: 'Хорошо' }
-        ],
-        phrase: { ky: 'Кандайсыз?', tr: 'кандайсыз?', ru: 'Как Вы?',
-          options: ['Как Вы?', 'До свидания', 'Спасибо', 'Извините'] }
-      },
-      {
-        id: 2, title: 'Знакомство и семья', paid: false,
-        words: [
-          { ky: 'Мен', tr: 'мен', ru: 'Я' },
-          { ky: 'Сен', tr: 'сен', ru: 'Ты' },
-          { ky: 'Ата', tr: 'ата', ru: 'Отец' },
-          { ky: 'Эне', tr: 'эне', ru: 'Мать' },
-          { ky: 'Бала', tr: 'бала', ru: 'Ребёнок' }
-        ],
-        phrase: { ky: 'Сенин атың ким?', tr: 'сенин атынг ким?', ru: 'Как тебя зовут?',
-          options: ['Как тебя зовут?', 'Сколько тебе лет?', 'Откуда ты?', 'Как дела?'] }
-      },
-      {
-        id: 3, title: 'Цифры и базовые слова', paid: false,
-        words: [
-          { ky: 'Бир', tr: 'бир', ru: 'Один' },
-          { ky: 'Эки', tr: 'эки', ru: 'Два' },
-          { ky: 'Үч', tr: 'юч', ru: 'Три' },
-          { ky: 'Төрт', tr: 'тёрт', ru: 'Четыре' },
-          { ky: 'Беш', tr: 'беш', ru: 'Пять' }
-        ],
-        phrase: { ky: 'Канча турат?', tr: 'канча турат?', ru: 'Сколько стоит?',
-          options: ['Сколько стоит?', 'Сколько тебе лет?', 'Как тебя зовут?', 'Где это?'] }
-      },
-      {
-        id: 4, title: 'Еда, чай и кафе', paid: true,
-        words: [
-          { ky: 'Нан', tr: 'нан', ru: 'Хлеб' },
-          { ky: 'Чай', tr: 'чай', ru: 'Чай' },
-          { ky: 'Суу', tr: 'суу', ru: 'Вода' },
-          { ky: 'Эт', tr: 'эт', ru: 'Мясо' },
-          { ky: 'Сүт', tr: 'сют', ru: 'Молоко' }
-        ],
-        phrase: { ky: 'Бир чыны чай бериңизчи', tr: 'бир чыны чай берингизчи', ru: 'Дайте, пожалуйста, пиалу чая',
-          options: ['Дайте, пожалуйста, пиалу чая', 'Принесите, пожалуйста, хлеб', 'Дайте мне воды', 'Сколько стоит чай?'] }
-      },
-      {
-        id: 5, title: 'Рынок, магазин и покупки', paid: true,
-        words: [
-          { ky: 'Базар', tr: 'базар', ru: 'Рынок' },
-          { ky: 'Дүкөн', tr: 'дюкён', ru: 'Магазин' },
-          { ky: 'Акча', tr: 'акча', ru: 'Деньги' },
-          { ky: 'Арзан', tr: 'арзан', ru: 'Дешёвый' },
-          { ky: 'Кымбат', tr: 'кымбат', ru: 'Дорогой' }
-        ],
-        phrase: { ky: 'Бул канча турат?', tr: 'бул канча турат?', ru: 'Сколько это стоит?',
-          options: ['Сколько это стоит?', 'Где находится рынок?', 'У вас есть деньги?', 'Это очень дорого'] }
-      },
-      {
-        id: 6, title: 'Город, транспорт и диалоги', paid: true,
-        words: [
-          { ky: 'Шаар', tr: 'шаар', ru: 'Город' },
-          { ky: 'Унаа', tr: 'унаа', ru: 'Машина' },
-          { ky: 'Жол', tr: 'жол', ru: 'Дорога' },
-          { ky: 'Үй', tr: 'юй', ru: 'Дом' },
-          { ky: 'Кайда', tr: 'кайда', ru: 'Где' }
-        ],
-        phrase: { ky: 'Сиздин үйүңүз кайда?', tr: 'сиздин ююнгюз кайда?', ru: 'Где ваш дом?',
-          options: ['Где ваш дом?', 'Где находится город?', 'Куда вы идёте?', 'Это далеко?'] }
-      }
-    ];
+const BOY=`<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg"><path d="M30 78 L42 18 L70 8 L98 18 L110 78 Z" fill="#fafafa" stroke="#cbd5e1" stroke-width="1.5"/><rect x="30" y="56" width="80" height="20" rx="2" fill="#1f2937"/><path d="M38 66 Q43 61 48 66 Q53 61 58 66 Q63 61 68 66 Q73 61 78 66 Q83 61 88 66 Q93 61 98 66 Q103 61 107 66" stroke="#fbbf24" stroke-width="1.5" fill="none" stroke-linecap="round"/><ellipse cx="70" cy="100" rx="34" ry="40" fill="#fde4d4"/><ellipse cx="50" cy="100" rx="5.5" ry="3" fill="#fbb6ce" opacity=".75"/><ellipse cx="90" cy="100" rx="5.5" ry="3" fill="#fbb6ce" opacity=".75"/><path d="M52 82 Q58 77 64 82" stroke="#3f3f46" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M76 82 Q82 77 88 82" stroke="#3f3f46" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="57" cy="91" rx="3.5" ry="4.5" fill="#1f2937"/><circle cx="58" cy="89.5" r="1.3" fill="#fff"/><g class="wink-eye"><ellipse cx="83" cy="91" rx="3.5" ry="4.5" fill="#1f2937"/><circle cx="84" cy="89.5" r="1.3" fill="#fff"/></g><path d="M70 94 Q68 98 67 100" stroke="#e8b4a0" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
 
-    // ============ State ============
-    const state = {
-      screen: 'menu',
-      levelId: null,
-      questionIndex: 0,
-      hearts: 3,
-      questions: [],
-      answered: false,
-      paid: false,
-      userId: null,
-      completed: new Set()
-    };
+// words: [ky, tr, ru]; phrases: [ky, tr, ru, [opt1,opt2,opt3,opt4]]
+const LEVELS=[
+{id:1,title:'Приветствия и вежливость',icon:'👋',paid:false,tasks:5,
+ w:[['Салам','салам','Привет'],['Кош бол','кош бол','До свидания'],['Рахмат','рахмат','Спасибо'],['Кечиресиз','кечиресиз','Извините'],['Жакшы','жакшы','Хорошо']],
+ ph:[['Кандайсыз?','кандайсыз?','Как Вы?',['Как Вы?','До свидания','Спасибо','Извините']]]},
+{id:2,title:'Знакомство и семья',icon:'👨‍👩‍👧',paid:false,tasks:5,
+ w:[['Мен','мен','Я'],['Сен','сен','Ты'],['Ата','ата','Отец'],['Эне','эне','Мать'],['Бала','бала','Ребёнок']],
+ ph:[['Сенин атың ким?','сенин атынг ким?','Как тебя зовут?',['Как тебя зовут?','Сколько тебе лет?','Откуда ты?','Как дела?']]]},
+{id:3,title:'Цифры и счёт',icon:'🔢',paid:false,tasks:5,
+ w:[['Бир','бир','Один'],['Эки','эки','Два'],['Үч','юч','Три'],['Төрт','тёрт','Четыре'],['Беш','беш','Пять']],
+ ph:[['Канча турат?','канча турат?','Сколько стоит?',['Сколько стоит?','Где это?','Как тебя зовут?','Что это?']]]},
+{id:4,title:'Еда и напитки',icon:'🍵',paid:false,tasks:5,
+ w:[['Нан','нан','Хлеб'],['Чай','чай','Чай'],['Суу','суу','Вода'],['Эт','эт','Мясо'],['Сүт','сют','Молоко']],
+ ph:[['Бир чыны чай бериңизчи','бир чыны чай берингизчи','Дайте, пожалуйста, пиалу чая',['Дайте, пожалуйста, пиалу чая','Принесите, пожалуйста, хлеб','Дайте мне воды','Сколько стоит чай?']]]},
+{id:5,title:'Рынок и покупки',icon:'🛒',paid:false,tasks:5,
+ w:[['Базар','базар','Рынок'],['Дүкөн','дюкён','Магазин'],['Акча','акча','Деньги'],['Арзан','арзан','Дешёвый'],['Кымбат','кымбат','Дорогой']],
+ ph:[['Бул канча турат?','бул канча турат?','Сколько это стоит?',['Сколько это стоит?','Где находится рынок?','У вас есть деньги?','Это очень дорого']]]},
+{id:6,title:'Время и дни недели',icon:'⏰',paid:false,tasks:5,
+ w:[['Бүгүн','бюгюн','Сегодня'],['Эртең','эртенг','Завтра'],['Кечээ','кечеэ','Вчера'],['Апта','апта','Неделя'],['Саат','саат','Час / Часы']],
+ ph:[['Азыр саат канча?','азыр саат канча?','Сейчас который час?',['Сейчас который час?','Какое сегодня число?','Когда ты придёшь?','Сколько это стоит?']]]},
+{id:7,title:'Погода и природа Иссык-Куля',icon:'🏔️',paid:false,tasks:5,
+ w:[['Күн','кюн','Солнце / День'],['Жамгыр','жамгыр','Дождь'],['Кар','кар','Снег'],['Шамал','шамал','Ветер'],['Көл','кёл','Озеро']],
+ ph:[['Бүгүн аба ырайы жакшы','бюгюн аба ырайы жакшы','Сегодня хорошая погода',['Сегодня хорошая погода','Идёт сильный дождь','На улице холодно','Озеро очень красивое']]]},
+{id:8,title:'Тело и здоровье',icon:'💊',paid:false,tasks:5,
+ w:[['Баш','баш','Голова'],['Көз','кёз','Глаз'],['Кол','кол','Рука'],['Бут','бут','Нога'],['Оору','оору','Болезнь / Больно']],
+ ph:[['Менин башым ооруйт','менин башым ооруйт','У меня болит голова',['У меня болит голова','У меня болит живот','Мне нужен врач','Я плохо себя чувствую']]]},
+{id:9,title:'Одежда',icon:'👕',paid:false,tasks:5,
+ w:[['Көйнөк','кёйнёк','Рубашка / Платье'],['Шым','шым','Брюки'],['Бут кийим','бут кийим','Обувь'],['Тон','тон','Шуба / Пальто'],['Баш кийим','баш кийим','Головной убор']],
+ ph:[['Бул көйнөк мага жарашат','бул кёйнёк мага жарашат','Эта рубашка мне подходит',['Эта рубашка мне подходит','Сколько стоит эта одежда?','У вас есть другой размер?','Мне нравится этот цвет']]]},
+{id:10,title:'Дом и быт',icon:'🏠',paid:false,tasks:5,
+ w:[['Үй','юй','Дом'],['Эшик','эшик','Дверь'],['Терезе','терезе','Окно'],['Үстөл','юстёл','Стол'],['Орундук','орундук','Стул']],
+ ph:[['Үйдө ким бар?','юйдё ким бар?','Кто дома?',['Кто дома?','Где твой дом?','Дом очень большой','Откройте дверь, пожалуйста']]]},
+{id:11,title:'Работа и учёба',icon:'📚',paid:false,tasks:5,
+ w:[['Иш','иш','Работа'],['Мектеп','мектеп','Школа'],['Окуу','окуу','Учёба / Читать'],['Мугалим','мугалим','Учитель'],['Студент','студент','Студент']],
+ ph:[['Мен мектепте иштейм','мен мектепте иштейм','Я работаю в школе',['Я работаю в школе','Я учусь в университете','Я люблю свою работу','Мой учитель очень хороший']]]},
+{id:12,title:'Эмоции',icon:'😊',paid:false,tasks:5,
+ w:[['Кубаныч','кубаныч','Радость'],['Кайгы','кайгы','Грусть / Печаль'],['Сүйүү','сюйюю','Любовь'],['Коркуу','коркуу','Страх'],['Күлүү','кюлюю','Смех / Смеяться']],
+ ph:[['Мен бүгүн абдан кубанычтуумун','мен бюгюн абдан кубанычтуумун','Я сегодня очень рад',['Я сегодня очень рад','Я немного устал','Мне очень грустно','Не волнуйся, всё хорошо']]]},
+{id:13,title:'В гостях и тосты',icon:'🥂',paid:false,tasks:5,
+ w:[['Конок','конок','Гость'],['Дасторкон','дасторкон','Стол с угощением'],['Тамак','тамак','Еда'],['Аш','аш','Пища / Угощение'],['Чөйчөк','чёйчёк','Пиала / Чашка']],
+ ph:[['Кош келиңиз, дасторконго өтүңүз','кош келингиз, дасторконго ётюнгюз','Добро пожаловать, проходите к столу',['Добро пожаловать, проходите к столу','Приятного аппетита','Спасибо за угощение','Я уже наелся, спасибо']]]},
+{id:14,title:'Такси и маршрут',icon:'🚕',paid:false,tasks:5,
+ w:[['Такси','такси','Такси'],['Аялдама','аялдама','Остановка'],['Жол','жол','Дорога'],['Оң','онг','Правый'],['Сол','сол','Левый']],
+ ph:[['Мени шаардын борборуна алып барыңыз','мени шаардын борборуна алып барынгыз','Отвезите меня в центр города',['Отвезите меня в центр города','Остановите здесь, пожалуйста','Сколько будет стоить поездка?','Поверните направо']]]},
+{id:15,title:'Торговля на базаре',icon:'🧺',paid:false,tasks:5,
+ w:[['Баа','баа','Цена'],['Сатуу','сатуу','Продавать'],['Алуу','алуу','Покупать'],['Арзандатуу','арзандатуу','Снизить цену / Скидка'],['Тандоо','тандоо','Выбор / Выбирать']],
+ ph:[['Бир аз арзандатып бериңизчи','бир аз арзандатып берингизчи','Немного уступите, пожалуйста',['Немного уступите, пожалуйста','Сколько это стоит?','Мне это не нравится','У вас есть что-то подешевле?']]]},
+{id:16,title:'Общение с друзьями',icon:'🤝',paid:true,tasks:7,
+ w:[['Дос','дос','Друг'],['Досум','досум','Мой друг'],['Жолугушуу','жолугушуу','Встреча'],['Маанай','маанай','Настроение'],['Кечинде','кечинде','Вечером']],
+ ph:[['Бүгүн жолугабызбы?','бюгюн жолугабызбы?','Встретимся сегодня?',['Встретимся сегодня?','Ты где сейчас?','Пойдём вместе?','Как твои дела?']],
+     ['Мага жаңы фильм жакты','мага жаны фильм жакты','Мне понравился новый фильм',['Мне понравился новый фильм','Я смотрел вчера кино','У тебя есть планы на вечер?','Давай сходим в кино']]]},
+{id:17,title:'Культура и традиции',icon:'🎭',paid:true,tasks:7,
+ w:[['Манас','манас','Манас (эпос)'],['Комуз','комуз','Комуз'],['Боз үй','боз юй','Юрта'],['Салт','салт','Традиция'],['Майрам','майрам','Праздник']],
+ ph:[['Бул биздин элдик салт','бул биздин элдик салт','Это наш народный обычай',['Это наш народный обычай','Это очень старая традиция','Национальный праздник весны','Мы любим наши традиции']],
+     ['Комуз күүсү абдан кооз','комуз кююсю абдан кооз','Мелодия комуза очень красивая',['Мелодия комуза очень красивая','Манас — великий эпос','Юрта — символ кочевой жизни','Это старинная кыргызская песня']]]},
+{id:18,title:'Путешествия по Кыргызстану',icon:'🗺️',paid:true,tasks:7,
+ w:[['Тоо','тоо','Гора'],['Көл','кёл','Озеро'],['Ашуу','ашуу','Перевал'],['Жайлоо','жайлоо','Джайлоо (летнее пастбище)'],['Кооз','кооз','Красивый']],
+ ph:[['Ысык-Көл абдан кооз жер','ысык-кёл абдан кооз жер','Иссык-Куль — очень красивое место',['Иссык-Куль — очень красивое место','Горы Кыргызстана высокие','Давай поедем на озеро','Это место очень далеко']],
+     ['Биз тоого саякатка барабыз','биз тоого саякатка барабыз','Мы едем в поход в горы',['Мы едем в поход в горы','Давай поедем на джайлоо','Какая высота этой горы?','Отсюда открывается красивый вид']]]},
+{id:19,title:'Экстренные фразы',icon:'🚨',paid:true,tasks:7,
+ w:[['Жардам','жардам','Помощь'],['Тез','тез','Быстро / Скорая'],['Оорукана','оорукана','Больница'],['Милиция','милиция','Милиция'],['Коркунуч','коркунуч','Опасность']],
+ ph:[['Жардам бериңизчи, тез!','жардам берингизчи, тез!','Помогите, пожалуйста, быстро!',['Помогите, пожалуйста, быстро!','Вызовите скорую помощь','Где ближайшая больница?','Это очень опасно']],
+     ['Мага дарыгер керек','мага дарыгер керек','Мне нужен врач',['Мне нужен врач','Вызовите милицию','Я потерялся','Помогите мне, пожалуйста']]]},
+{id:20,title:'Финальный экзамен',icon:'🏆',paid:true,tasks:7,
+ w:[['Дайын','дайын','Готов'],['Бүттү','бюттю','Закончилось / Готово'],['Жыйынтык','жыйынтык','Итог / Результат'],['Сынак','сынак','Экзамен / Испытание'],['Ийгилик','ийгилик','Успех']],
+ ph:[['Мен кыргыз тилин үйрөнүп жатам','мен кыргыз тилин юйрёнюп жатам','Я учу кыргызский язык',['Я учу кыргызский язык','Я уже хорошо говорю по-кыргызски','Кыргызский язык очень красивый','Мне нравится изучать языки']],
+     ['Сизге ийгилик каалайм!','сизге ийгилик каалайм!','Желаю вам успеха!',['Желаю вам успеха!','Спасибо большое за помощь','До новых встреч!','Хорошего вам дня!']]]}
+];
 
-    const appEl = document.getElementById('app');
+const state={screen:'menu',levelId:null,qIdx:0,questions:[],answered:false,paid:false,userId:null,completed:new Set()};
+const L={count:MAX_H,max:MAX_H,nextRegenAt:null};
+const appEl=document.getElementById('app'),charSvgEl=document.getElementById('characterSvg');
+let charTimer=null,charAlt=0,tickTimer=null;
 
-    // ============ Telegram ============
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-      state.userId = tg.initDataUnsafe.user.id;
-    }
+const tg=window.Telegram.WebApp;tg.ready();tg.expand();
+if(tg.initDataUnsafe&&tg.initDataUnsafe.user)state.userId=tg.initDataUnsafe.user.id;
 
-    // ============ Progress helpers ============
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(PROGRESS_KEY);
-        if (raw) {
-          const arr = JSON.parse(raw);
-          state.completed = new Set(arr);
-        }
-      } catch (e) { state.completed = new Set(); }
-    }
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function pick(c,pool){const u=[...new Set(pool.filter(x=>x!==c))];return shuffle([c,...shuffle(u).slice(0,3)]);}
+function fmt(ms){const t=Math.max(0,Math.floor(ms/1000));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
 
-    function saveProgress() {
-      try {
-        localStorage.setItem(PROGRESS_KEY, JSON.stringify([...state.completed]));
-      } catch (e) {}
-    }
+function loadProg(){try{const r=localStorage.getItem(K.prog);if(r)state.completed=new Set(JSON.parse(r));}catch(e){}}
+function saveProg(){try{localStorage.setItem(K.prog,JSON.stringify([...state.completed]));}catch(e){}}
 
-    function markCompleted(levelId) {
-      state.completed.add(levelId);
-      saveProgress();
-    }
+function loadLives(){try{const r=localStorage.getItem(K.lives);if(r){const d=JSON.parse(r);if(typeof d.count==='number'){L.count=Math.min(d.max,Math.max(0,d.count));L.max=d.max;L.nextRegenAt=typeof d.nextRegenAt==='number'?d.nextRegenAt:null;}}}catch(e){}}
+function saveLives(){try{localStorage.setItem(K.lives,JSON.stringify(L));}catch(e){}}
 
-    // ============ Server status ============
-    async function loadPaidStatus() {
-      if (!state.userId) {
-        state.paid = localStorage.getItem(PAID_KEY) === '1';
-        return;
-      }
-      try {
-        const res = await fetch(`/api/status/${state.userId}`);
-        const data = await res.json();
-        state.paid = !!data.paid;
-        localStorage.setItem(PAID_KEY, state.paid ? '1' : '0');
-      } catch (e) {
-        state.paid = localStorage.getItem(PAID_KEY) === '1';
-      }
-    }
+function checkRegen(){
+  if(state.paid)return false;
+  if(L.count>=L.max){if(L.nextRegenAt!==null){L.nextRegenAt=null;saveLives();}return false;}
+  const now=Date.now();
+  if(L.nextRegenAt===null){L.nextRegenAt=now+REGEN;saveLives();return false;}
+  let ch=false;
+  while(L.count<L.max&&now>=L.nextRegenAt){L.count++;ch=true;L.nextRegenAt=L.count<L.max?L.nextRegenAt+REGEN:null;}
+  if(ch)saveLives();return ch;
+}
+function loseHeart(){if(state.paid)return;L.count=Math.max(0,L.count-1);if(L.nextRegenAt===null)L.nextRegenAt=Date.now()+REGEN;saveLives();}
 
-    // ============ Utils ============
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
+function updateLivesUI(){
+  const ht=state.paid?'❤️∞':`❤️ ${L.count}/${L.max}`;
+  document.querySelectorAll('[data-lives]').forEach(e=>e.textContent=ht);
+  let tt='';
+  if(!state.paid&&L.count<L.max&&L.nextRegenAt)tt=`⏳ ${fmt(Math.max(0,L.nextRegenAt-Date.now()))}`;
+  document.querySelectorAll('[data-timer]').forEach(e=>e.textContent=tt);
+}
+function tick(){
+  checkRegen();updateLivesUI();
+  if(state.screen==='no-hearts'&&(state.paid||L.count>0))goMenu();
+}
 
-    function pickOptions(correct, pool) {
-      const distractors = shuffle(pool.filter(x => x !== correct)).slice(0, 3);
-      return shuffle([correct, ...distractors]);
-    }
+async function loadPaid(){
+  if(!state.userId){state.paid=localStorage.getItem(K.paid)==='1';return;}
+  try{const r=await fetch(`/api/status/${state.userId}`);const d=await r.json();state.paid=!!d.paid;localStorage.setItem(K.paid,state.paid?'1':'0');}
+  catch(e){state.paid=localStorage.getItem(K.paid)==='1';}
+}
+async function buy(btn){
+  if(state.paid)return;
+  const orig=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Создание счёта...';}
+  try{
+    const r=await fetch('/api/create-invoice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:state.userId})});
+    const d=await r.json();if(!d.invoiceLink)throw 0;
+    tg.openInvoice(d.invoiceLink,async(st)=>{
+      if(st==='paid'){await loadPaid();state.paid=true;localStorage.setItem(K.paid,'1');updateLivesUI();
+        if(state.screen==='paywall'&&state.levelId){const id=state.levelId;state.screen='theory';state.levelId=id;render();}
+        else goMenu();
+      }else if(btn){btn.disabled=false;btn.textContent=orig;}
+    });
+  }catch(e){if(btn){btn.disabled=false;btn.textContent=orig;}}
+}
 
-    // ============ Question builder ============
-    function buildQuestions(level) {
-      const w = level.words;
-      const ruPool = w.map(x => x.ru);
-      const kyPool = w.map(x => x.ky);
-      const qs = [];
+function buildQuestions(lv){
+  const w=lv.w,ph=lv.ph||[],qs=[];
+  const ruAll=w.map(x=>x[2]),kyAll=w.map(x=>x[0]);
+  const n=lv.tasks;
+  if(n===7){
+    qs.push({label:'Переведите на русский',prompt:w[0][0],correct:w[0][2],options:pick(w[0][2],ruAll)});
+    qs.push({label:'Переведите на русский',prompt:w[1][0],correct:w[1][2],options:pick(w[1][2],ruAll)});
+    qs.push({label:'Переведите на русский',prompt:w[2][0],correct:w[2][2],options:pick(w[2][2],ruAll)});
+    qs.push({label:'Переведите на кыргызский',prompt:w[3][2],correct:w[3][0],options:pick(w[3][0],kyAll)});
+    qs.push({label:'Переведите на кыргызский',prompt:w[4][2],correct:w[4][0],options:pick(w[4][0],kyAll)});
+    if(ph[0])qs.push({label:'Переведите фразу',prompt:ph[0][0],correct:ph[0][2],options:shuffle([...ph[0][3]])});
+    if(ph[1])qs.push({label:'Переведите фразу',prompt:ph[1][0],correct:ph[1][2],options:shuffle([...ph[1][3]])});
+  }else{
+    qs.push({label:'Переведите на русский',prompt:w[0][0],correct:w[0][2],options:pick(w[0][2],ruAll)});
+    qs.push({label:'Переведите на русский',prompt:w[1][0],correct:w[1][2],options:pick(w[1][2],ruAll)});
+    qs.push({label:'Переведите на кыргызский',prompt:w[2][2],correct:w[2][0],options:pick(w[2][0],kyAll)});
+    qs.push({label:'Переведите на кыргызский',prompt:w[3][2],correct:w[3][0],options:pick(w[3][0],kyAll)});
+    if(ph[0])qs.push({label:'Переведите фразу',prompt:ph[0][0],correct:ph[0][2],options:shuffle([...ph[0][3]])});
+  }
+  return qs;
+}
 
-      qs.push({
-        label: 'Переведите на русский',
-        prompt: w[0].ky,
-        correct: w[0].ru,
-        options: pickOptions(w[0].ru, ruPool)
-      });
-      qs.push({
-        label: 'Переведите на русский',
-        prompt: w[1].ky,
-        correct: w[1].ru,
-        options: pickOptions(w[1].ru, ruPool)
-      });
-      qs.push({
-        label: 'Переведите на кыргызский',
-        prompt: w[2].ru,
-        correct: w[2].ky,
-        options: pickOptions(w[2].ky, kyPool)
-      });
-      qs.push({
-        label: 'Переведите на кыргызский',
-        prompt: w[3].ru,
-        correct: w[3].ky,
-        options: pickOptions(w[3].ky, kyPool)
-      });
-      qs.push({
-        label: 'Переведите фразу',
-        prompt: level.phrase.ky,
-        correct: level.phrase.ru,
-        options: shuffle(level.phrase.options)
-      });
+function startChar(){stopChar();charTimer=setInterval(showChar,CHAR_INT);}
+function stopChar(){if(charTimer){clearInterval(charTimer);charTimer=null;}if(charSvgEl)charSvgEl.classList.remove('show','winking');}
+function showChar(){
+  if(!charSvgEl)return;
+  charAlt=(charAlt+1)%2;charSvgEl.innerHTML=charAlt===0?GIRL:BOY;
+  charSvgEl.classList.remove('show','winking');void charSvgEl.offsetWidth;
+  charSvgEl.classList.add('show');
+  setTimeout(()=>{if(charSvgEl)charSvgEl.classList.add('winking');},2100);
+  setTimeout(()=>{if(charSvgEl)charSvgEl.classList.remove('winking');},2500);
+  setTimeout(()=>{if(charSvgEl)charSvgEl.classList.remove('show');},2700);
+}
 
-      return qs;
-    }
+function goMenu(){stopChar();state.screen='menu';state.levelId=null;state.qIdx=0;state.answered=false;render();}
+function goTheory(id){stopChar();state.screen='theory';state.levelId=id;render();}
+function goQuiz(id){const lv=LEVELS.find(l=>l.id===id);if(!lv)return goMenu();state.levelId=id;state.questions=buildQuestions(lv);state.qIdx=0;state.answered=false;state.screen='quiz';render();startChar();}
+function goComplete(){stopChar();if(state.levelId){state.completed.add(state.levelId);saveProg();}state.screen='complete';render();}
+function goNoHearts(){stopChar();state.screen='no-hearts';render();}
+function goPaywall(id){stopChar();state.screen='paywall';state.levelId=id;render();}
 
-    // ============ Navigation ============
-    function goMenu() {
-      state.screen = 'menu';
-      state.levelId = null;
-      state.questionIndex = 0;
-      state.answered = false;
-      render();
-    }
+function render(){
+  if(state.screen==='menu')return renderMenu();
+  if(state.screen==='theory')return renderTheory();
+  if(state.screen==='quiz')return renderQuiz();
+  if(state.screen==='complete')return renderComplete();
+  if(state.screen==='no-hearts')return renderNoHearts();
+  if(state.screen==='paywall')return renderPaywall();
+}
 
-    function goTheory(levelId) {
-      state.screen = 'theory';
-      state.levelId = levelId;
-      render();
-    }
+function renderMenu(){
+  const ht=state.paid?'❤️∞':`❤️ ${L.count}/${L.max}`;
+  const lvHtml=LEVELS.map(l=>{
+    const done=state.completed.has(l.id),lock=l.paid&&!state.paid;
+    let cc='level-card'+(done?' completed':lock?' locked':'');
+    const bc=done?'✓':lock?'🔒':l.id;
+    const sub=lock?`${l.tasks} заданий · ${PRICE} ⭐`:l.paid?`${l.tasks} заданий · Куплено`:`${l.tasks} заданий · Бесплатно`;
+    return `<div class="${cc}" data-level="${l.id}"><div class="level-icon">${l.icon}</div><div class="level-info"><div class="level-title">Уровень ${l.id}. ${l.title}</div><div class="level-sub">${sub}</div></div><div class="level-badge">${bc}</div></div>`;
+  }).join('');
+  const bn=state.paid
+    ?`<div class="paid-banner">✅ Полный доступ активен — безлимитные жизни и все уровни открыты</div>`
+    :`<div class="banner"><div class="banner-text">Безлимитные жизни ❤️∞ и платные уровни за ${PRICE} ⭐</div><button class="banner-btn" id="bnBtn">Купить</button></div>`;
+  appEl.innerHTML=`<div class="lives-bar"><span data-lives>${ht}</span><span class="timer" data-timer></span></div>${bn}<div class="menu-header"><div class="menu-title">Кыргызский язык</div><div class="menu-subtitle">Учимся говорить по-кыргызски шаг за шагом</div></div><div class="levels">${lvHtml}</div>`;
+  updateLivesUI();
+  appEl.querySelectorAll('.level-card').forEach(c=>c.onclick=()=>{
+    const id=+c.dataset.level,lv=LEVELS.find(l=>l.id===id);if(!lv)return;
+    if(lv.paid&&!state.paid)return goPaywall(id);
+    if(!state.paid&&L.count<=0)return goNoHearts();
+    goTheory(id);
+  });
+  const b=document.getElementById('bnBtn');if(b)b.onclick=()=>buy(b);
+}
 
-    function goQuiz(levelId) {
-      const level = LEVELS.find(l => l.id === levelId);
-      state.levelId = levelId;
-      state.questions = buildQuestions(level);
-      state.questionIndex = 0;
-      state.hearts = state.paid ? Infinity : 3;
-      state.answered = false;
-      state.screen = 'quiz';
-      render();
-    }
+function renderTheory(){
+  const lv=LEVELS.find(l=>l.id===state.levelId);if(!lv)return goMenu();
+  const wh=lv.w.map(w=>`<div class="word-item"><div class="word-ky">${w[0]}</div><div class="word-tr">(${w[1]})</div><div class="word-ru">${w[2]}</div></div>`).join('');
+  appEl.innerHTML=`<div class="screen-header"><button class="back-btn" id="bk">←</button><div class="screen-title">Уровень ${lv.id}</div></div><div class="theory-card"><div class="theory-title">${lv.icon} ${lv.title}</div><div class="theory-legend"><strong>Как читать:</strong>ң — носовое «нг» (как в «танк»)<br>ө — мягкое «о» (как в «мёд»)<br>ү — мягкое «у» (как в «меню»)</div><div class="words-list">${wh}</div><button class="btn3d" id="st">Начать практику</button></div>`;
+  document.getElementById('bk').onclick=goMenu;
+  document.getElementById('st').onclick=()=>{if(!state.paid&&L.count<=0)return goNoHearts();goQuiz(lv.id);};
+}
 
-    function goPaywall(levelId) {
-      state.screen = 'paywall';
-      state.levelId = levelId;
-      render();
-    }
+function renderQuiz(){
+  const lv=LEVELS.find(l=>l.id===state.levelId);if(!lv)return goMenu();
+  const total=state.questions.length,idx=state.qIdx;
+  if(idx>=total)return goComplete();
+  const q=state.questions[idx],ht=state.paid?'❤️∞':`❤️ ${L.count}/${L.max}`;
+  appEl.innerHTML=`<div class="quiz-top"><div class="lives-bar" style="margin:0"><span data-lives>${ht}</span><span class="timer" data-timer></span></div><div style="font-size:15px;font-weight:800;color:var(--m)">${idx+1} / ${total}</div></div><div class="quiz-progress"><div class="quiz-progress-fill" style="width:${(idx/total)*100}%"></div></div><div class="quiz-card"><div class="question-label">${q.label}</div><div class="question-text">${q.prompt}</div><div class="options" id="opts">${q.options.map(o=>`<button class="option-btn" data-v="${o}">${o}</button>`).join('')}</div><div class="feedback" id="fb"></div></div><div id="cs"></div>`;
+  updateLivesUI();
+  document.querySelectorAll('.option-btn').forEach(b=>b.onclick=()=>handleAnswer(b,q));
+}
 
-    function goComplete() {
-      state.screen = 'complete';
-      render();
-    }
+function handleAnswer(btn,q){
+  if(state.answered)return;state.answered=true;
+  const ok=btn.dataset.v===q.correct,fb=document.getElementById('fb');
+  document.querySelectorAll('.option-btn').forEach(b=>{b.disabled=true;if(b.dataset.v===q.correct)b.classList.add('correct');});
+  if(ok){fb.textContent='✅ Правильно!';fb.classList.add('correct');setTimeout(nextQ,700);return;}
+  btn.classList.add('wrong');fb.textContent=`❌ Правильно: ${q.correct}`;fb.classList.add('wrong');
+  if(!state.paid){loseHeart();updateLivesUI();if(L.count<=0){setTimeout(goNoHearts,1400);return;}}
+  const s=document.getElementById('cs');s.innerHTML='<button class="btn3d blue" id="cb">Продолжить</button>';
+  document.getElementById('cb').onclick=nextQ;
+}
+function nextQ(){state.qIdx++;state.answered=false;if(state.qIdx>=state.questions.length)goComplete();else renderQuiz();}
 
-    function goRetry() {
-      state.screen = 'retry';
-      render();
-    }
+function renderComplete(){
+  appEl.innerHTML=`<div class="center-screen"><div class="big-emoji">🎉</div><div class="big-title">Уровень пройден!</div><div class="big-desc">Отличная работа. Продолжайте в том же духе.</div><div class="stack"><button class="btn3d" id="mb">На главную</button></div></div>`;
+  document.getElementById('mb').onclick=goMenu;
+}
 
-    // ============ Rendering ============
-    function render() {
-      if (state.screen === 'menu') return renderMenu();
-      if (state.screen === 'theory') return renderTheory();
-      if (state.screen === 'quiz') return renderQuiz();
-      if (state.screen === 'complete') return renderComplete();
-      if (state.screen === 'retry') return renderRetry();
-      if (state.screen === 'paywall') return renderPaywall();
-    }
+function renderNoHearts(){
+  const tt=L.nextRegenAt?`⏳ ${fmt(Math.max(0,L.nextRegenAt-Date.now()))}`:'⏳ --:--';
+  appEl.innerHTML=`<div class="center-screen"><div class="big-emoji">💔</div><div class="big-title">Жизни закончились</div><div class="big-desc">Жизни восстанавливаются автоматически — по одной каждые 5 минут.</div><div class="countdown-badge" data-timer>${tt}</div><div class="stack"><button class="btn3d orange" id="bb">❤️∞ Безлимит за ${PRICE} Stars</button><button class="btn3d ghost" id="mb">На главную</button></div></div>`;
+  updateLivesUI();
+  document.getElementById('bb').onclick=e=>buy(e.currentTarget);
+  document.getElementById('mb').onclick=goMenu;
+}
 
-    function renderMenu() {
-      const levelsHtml = LEVELS.map(level => {
-        const completed = state.completed.has(level.id);
-        const isLocked = level.paid && !state.paid;
+function renderPaywall(){
+  const lv=LEVELS.find(l=>l.id===state.levelId);
+  const title=lv?`Уровень ${lv.id}. ${lv.title}`:'Платный уровень';
+  appEl.innerHTML=`<div class="center-screen"><div class="big-emoji">🔒</div><div class="big-title">${title}</div><div class="big-desc">Откроет все платные уровни (16–20) и даст безлимитные жизни ❤️∞</div><div class="price-badge">${PRICE} ⭐ Stars</div><div class="stack"><button class="btn3d orange" id="pb">Купить за ${PRICE} Stars</button><button class="btn3d ghost" id="mb">Назад</button></div></div>`;
+  document.getElementById('pb').onclick=e=>buy(e.currentTarget);
+  document.getElementById('mb').onclick=goMenu;
+}
 
-        let cardClass = 'level-card';
-        if (completed) cardClass += ' completed';
-        else if (isLocked) cardClass += ' locked';
-        else cardClass += ' available';
-
-        let badgeClass = 'level-badge';
-        let badgeContent;
-        if (completed) {
-          badgeClass += ' completed';
-          badgeContent = '✓';
-        } else if (isLocked) {
-          badgeClass += ' locked';
-          badgeContent = '🔒';
-        } else if (level.paid) {
-          badgeClass += ' paid';
-          badgeContent = level.id;
-        } else {
-          badgeClass += ' free';
-          badgeContent = level.id;
-        }
-
-        let sub;
-        if (level.paid && !state.paid) sub = `5 заданий · ${PRICE_STARS} ⭐`;
-        else if (level.paid) sub = `5 заданий · Куплено`;
-        else sub = '5 заданий · Бесплатно';
-
-        let status;
-        if (completed) status = '✓ Пройден';
-        else if (isLocked) status = `${PRICE_STARS} ⭐`;
-        else status = '→';
-
-        return `
-          <div class="${cardClass}" data-level="${level.id}">
-            <div class="${badgeClass}">${badgeContent}</div>
-            <div class="level-info">
-              <div class="level-title">Уровень ${level.id}. ${level.title}</div>
-              <div class="level-sub">${sub}</div>
-            </div>
-            <div class="level-status">${status}</div>
-          </div>
-        `;
-      }).join('');
-
-      const bannerHtml = state.paid
-        ? `<div class="course-complete-banner">✅ Полный доступ активен — все уровни открыты</div>`
-        : `<div class="banner">
-             <div class="banner-text">Откройте уровни 4–6 и бесконечные жизни</div>
-             <button class="banner-btn" id="bannerPayBtn">${PRICE_STARS} ⭐</button>
-           </div>`;
-
-      appEl.innerHTML = `
-        ${bannerHtml}
-        <div class="main-header">
-          <h1>Кыргызский язык</h1>
-          <p>Учимся говорить по-кыргызски шаг за шагом</p>
-        </div>
-        <div class="levels">${levelsHtml}</div>
-      `;
-
-      appEl.querySelectorAll('.level-card').forEach(card => {
-        card.addEventListener('click', () => {
-          const levelId = parseInt(card.dataset.level, 10);
-          const level = LEVELS.find(l => l.id === levelId);
-          if (level.paid && !state.paid) {
-            goPaywall(levelId);
-          } else {
-            goTheory(levelId);
-          }
-        });
-      });
-
-      const bannerBtn = document.getElementById('bannerPayBtn');
-      if (bannerBtn) bannerBtn.addEventListener('click', handlePurchase);
-    }
-
-    function renderTheory() {
-      const level = LEVELS.find(l => l.id === state.levelId);
-      if (!level) return goMenu();
-
-      const wordsHtml = level.words.map(w => `
-        <div class="word-item">
-          <div class="word-ky">${w.ky} <span class="word-tr">(${w.tr})</span></div>
-          <div class="word-ru">${w.ru}</div>
-        </div>
-      `).join('');
-
-      appEl.innerHTML = `
-        <div class="screen-header">
-          <button class="back-btn" id="backBtn">←</button>
-          <div class="screen-title">Уровень ${level.id}</div>
-        </div>
-        <div class="theory-title">${level.title}</div>
-        <div class="legend">
-          <strong>Как читать:</strong><br>
-          ң — носовое «нг» (как в «танк»)<br>
-          ө — мягкое «о» (как в «мёд»)<br>
-          ү — мягкое «у» (как в «меню»)
-        </div>
-        <div class="words-list">${wordsHtml}</div>
-        <button class="start-btn" id="startBtn">Начать практику</button>
-      `;
-
-      document.getElementById('backBtn').addEventListener('click', goMenu);
-      document.getElementById('startBtn').addEventListener('click', () => goQuiz(level.id));
-    }
-
-    function renderQuiz() {
-      const level = LEVELS.find(l => l.id === state.levelId);
-      if (!level) return goMenu();
-
-      const total = state.questions.length;
-      const idx = state.questionIndex;
-
-      if (idx >= total) return goComplete();
-
-      const q = state.questions[idx];
-      const heartsStr = state.paid ? '❤️∞' : '❤️'.repeat(Math.max(0, state.hearts));
-
-      appEl.innerHTML = `
-        <div class="quiz-top">
-          <div class="quiz-hearts">${heartsStr}</div>
-          <div class="quiz-counter">${idx + 1} / ${total}</div>
-        </div>
-        <div class="quiz-progress">
-          <div class="quiz-progress-fill" style="width:${(idx / total) * 100}%"></div>
-        </div>
-        <div class="question-label">${q.label}</div>
-        <div class="question-text">${q.prompt}</div>
-        <div class="options" id="options">
-          ${q.options.map(opt => `<button class="option-btn" data-value="${opt}">${opt}</button>`).join('')}
-        </div>
-        <div class="feedback" id="feedback"></div>
-        <div id="continueSlot"></div>
-      `;
-
-      document.querySelectorAll('.option-btn').forEach(btn => {
-        btn.addEventListener('click', () => handleAnswer(btn, q));
-      });
-    }
-
-    function handleAnswer(btn, q) {
-      if (state.answered) return;
-      state.answered = true;
-
-      const isCorrect = btn.dataset.value === q.correct;
-      const feedbackEl = document.getElementById('feedback');
-
-      document.querySelectorAll('.option-btn').forEach(b => {
-        b.disabled = true;
-        if (b.dataset.value === q.correct) b.classList.add('correct');
-      });
-
-      if (isCorrect) {
-        feedbackEl.textContent = '✅ Правильно!';
-        feedbackEl.classList.add('correct');
-        setTimeout(() => advanceQuestion(), 700);
-      } else {
-        btn.classList.add('wrong');
-        feedbackEl.textContent = `❌ Правильно: ${q.correct}`;
-        feedbackEl.classList.add('wrong');
-
-        if (!state.paid) {
-          state.hearts--;
-          const heartsEl = document.querySelector('.quiz-hearts');
-          if (heartsEl) heartsEl.textContent = '❤️'.repeat(Math.max(0, state.hearts));
-          if (state.hearts <= 0) {
-            setTimeout(() => goRetry(), 1200);
-            return;
-          }
-        }
-
-        const slot = document.getElementById('continueSlot');
-        slot.innerHTML = `<button class="continue-btn" id="contBtn">Продолжить</button>`;
-        document.getElementById('contBtn').addEventListener('click', advanceQuestion);
-      }
-    }
-
-    function advanceQuestion() {
-      state.questionIndex++;
-      state.answered = false;
-      if (state.questionIndex >= state.questions.length) {
-        goComplete();
-      } else {
-        renderQuiz();
-      }
-    }
-
-    function renderComplete() {
-      if (state.levelId) markCompleted(state.levelId);
-
-      appEl.innerHTML = `
-        <div class="center-screen">
-          <div class="big-emoji">🎉</div>
-          <div class="big-title">Уровень пройден!</div>
-          <div class="big-desc">Отличная работа. Продолжайте в том же духе.</div>
-          <button class="big-btn success" id="menuBtn">На главную</button>
-        </div>
-      `;
-
-      document.getElementById('menuBtn').addEventListener('click', goMenu);
-    }
-
-    function renderRetry() {
-      appEl.innerHTML = `
-        <div class="center-screen">
-          <div class="big-emoji">💔</div>
-          <div class="big-title">Жизни закончились</div>
-          <div class="big-desc">Попробуйте ещё раз или купите полный доступ — тогда жизни будут бесконечными.</div>
-          <button class="big-btn" id="retryBtn">Попробовать снова</button>
-          <button class="big-btn-secondary" id="menuBtn">На главную</button>
-        </div>
-      `;
-
-      document.getElementById('retryBtn').addEventListener('click', () => goQuiz(state.levelId));
-      document.getElementById('menuBtn').addEventListener('click', goMenu);
-    }
-
-    function renderPaywall() {
-      const level = LEVELS.find(l => l.id === state.levelId);
-
-      appEl.innerHTML = `
-        <div class="center-screen">
-          <div class="big-emoji">🔒</div>
-          <div class="big-title">${level ? `Уровень ${level.id}. ${level.title}` : 'Платный уровень'}</div>
-          <div class="paywall-price">${PRICE_STARS} ⭐ Stars</div>
-          <div class="paywall-note">Откроет уровни 4, 5, 6 и даст бесконечные жизни</div>
-          <button class="big-btn" id="payBtn">Купить за ${PRICE_STARS} Stars</button>
-          <button class="big-btn-secondary" id="menuBtn">Назад</button>
-        </div>
-      `;
-
-      document.getElementById('payBtn').addEventListener('click', handlePurchase);
-      document.getElementById('menuBtn').addEventListener('click', goMenu);
-    }
-
-    // ============ Payment ============
-    async function handlePurchase() {
-      const btn = document.getElementById('payBtn') || document.getElementById('bannerPayBtn');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Создание счёта...';
-      }
-
-      try {
-        const res = await fetch('/api/create-invoice', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId: state.userId })
-        });
-        const data = await res.json();
-        if (!data.invoiceLink) throw new Error('Нет ссылки на оплату');
-
-        tg.openInvoice(data.invoiceLink, async (status) => {
-          if (status === 'paid') {
-            await loadPaidStatus();
-            state.paid = true;
-            localStorage.setItem(PAID_KEY, '1');
-            if (state.levelId && state.screen === 'paywall') {
-              goTheory(state.levelId);
-            } else {
-              goMenu();
-            }
-          } else {
-            if (btn) {
-              btn.disabled = false;
-              btn.textContent = state.screen === 'paywall'
-                ? `Купить за ${PRICE_STARS} Stars`
-                : `${PRICE_STARS} ⭐`;
-            }
-          }
-        });
-      } catch (err) {
-        console.error('Payment error:', err);
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = state.screen === 'paywall'
-            ? `Купить за ${PRICE_STARS} Stars`
-            : `${PRICE_STARS} ⭐`;
-        }
-      }
-    }
-
-    // ============ Init ============
-    async function init() {
-      loadProgress();
-      await loadPaidStatus();
-      render();
-    }
-
-    init();
-  </script>
+async function init(){
+  loadProg();loadLives();checkRegen();await loadPaid();updateLivesUI();render();
+  if(tickTimer)clearInterval(tickTimer);tickTimer=setInterval(tick,1000);
+}
+init();
+</script>
 </body>
 </html>
