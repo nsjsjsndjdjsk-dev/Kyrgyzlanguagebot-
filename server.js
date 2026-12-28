@@ -34,6 +34,36 @@ function savePayments(data) {
 }
 
 let payments = loadPayments();
+// ============ Приветствие по команде /start ============
+const WEBAPP_URL = 'https://kyrgyzlanguagebot.onrender.com/?v=3';
+
+bot.onText(/\/start/, (msg) => {
+  const chatId = msg.chat.id;
+  const firstName = msg.from.first_name || 'друг';
+
+  const welcomeText =
+    `Салам, ${firstName}! 🇰🇬\n\n` +
+    `Добро пожаловать в тренажёр кыргызского языка в стиле Duolingo.\n\n` +
+    `✨ <b>Что тебя ждёт внутри:</b>\n` +
+    `• 15 бесплатных уровней с нуля\n` +
+    `• Понятный словарь и правила чтения ң, ө, ү\n` +
+    `• Игровая система жизней и живые фразы\n\n` +
+    `Нажми на кнопку ниже, чтобы начать первый урок 👇`;
+
+  bot.sendMessage(chatId, welcomeText, {
+    parse_mode: 'HTML',
+    reply_markup: {
+      inline_keyboard: [
+        [
+          {
+            text: '🚀 Начать учить кыргызский',
+            web_app: { url: WEBAPP_URL }
+          }
+        ]
+      ]
+    }
+  }).catch((err) => console.error('Ошибка /start:', err.message));
+});
 
 app.use(express.json());
 app.use(express.static(__dirname));
